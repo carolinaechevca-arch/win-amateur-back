@@ -33,6 +33,8 @@ import com.win_amateur_back.iam.domain.service.IdentityDocumentPolicyService;
 import com.win_amateur_back.iam.domain.service.PasswordPolicyService;
 import com.win_amateur_back.iam.testsupport.IamTestData;
 
+import io.vavr.control.Option;
+
 class RegisterAccountUseCaseTests {
 	private static final String EMAIL = "ana@example.com";
 	private static final String PASSWORD = "StrongPassword1!";
@@ -44,7 +46,8 @@ class RegisterAccountUseCaseTests {
 			persistencePort,
 			new AccountRegistrationFactory(CLOCK, passwordHasherPort),
 			new IdentityDocumentPolicyService(Set.of("CC")),
-			PasswordPolicyService.withLimits(8, 72));
+			PasswordPolicyService.withLimits(8, 72),
+			Option.none());
 
 	@Test
 	void savesTheRegistrationAndReturnsItsIdentifiersAndInitialStatus() {

@@ -3,6 +3,7 @@ package com.win_amateur_back.iam.application.usecase;
 import com.win_amateur_back.iam.application.factory.AccountRegistrationFactory;
 import com.win_amateur_back.iam.application.port.in.IRegisterAccountServicePort;
 import com.win_amateur_back.iam.application.port.out.IAccountRegistrationPersistencePort;
+import com.win_amateur_back.iam.application.port.out.IRegistrationActivationNotifier;
 import com.win_amateur_back.iam.domain.command.RegisterAccountCommand;
 import com.win_amateur_back.iam.domain.exception.DocumentAlreadyExistsException;
 import com.win_amateur_back.iam.domain.exception.EmailAlreadyExistsException;
@@ -22,6 +23,7 @@ public class RegisterAccountUseCase implements IRegisterAccountServicePort {
     private final AccountRegistrationFactory registrationFactory;
     private final IdentityDocumentPolicyService identityDocumentPolicyService;
     private final PasswordPolicyService passwordPolicyService;
+    private final Option<IRegistrationActivationNotifier> activationNotifier;
 
     @Override
     public RegistrationResult register(RegisterAccountCommand command) {
@@ -32,6 +34,7 @@ public class RegisterAccountUseCase implements IRegisterAccountServicePort {
                 .map(registrationFactory::create)
                 .peek(accountRegistrationPersistencePort::save)
                 .map(registrationFactory::toResult)
+                .peek(result -> activationNotifier.peek(notifier -> notifier.notifyRegistered(result.email())))
                 .getOrElseThrow(Function.identity());
     }
 

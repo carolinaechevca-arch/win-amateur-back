@@ -58,6 +58,8 @@ public class SecurityConfiguration {
 		PathPatternRequestMatcher.Builder routes = PathPatternRequestMatcher.withDefaults();
 		RequestMatcher publicEndpoints = new OrRequestMatcher(
 				routes.matcher(HttpMethod.POST, HttpConstants.LOGIN_PATH),
+				routes.matcher(HttpMethod.POST, HttpConstants.ACTIVATIONS_PATH),
+				routes.matcher(HttpMethod.POST, HttpConstants.ACTIVATION_CONFIRM_PATH),
 				routes.matcher(HttpMethod.POST, HttpConstants.ACCOUNTS_PATH),
 				routes.matcher(HttpMethod.GET, HttpConstants.DOCUMENT_TYPES_PATH),
 				routes.matcher(HttpMethod.GET, HttpConstants.HEALTH_PATH));

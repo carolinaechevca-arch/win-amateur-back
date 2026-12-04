@@ -47,6 +47,11 @@ public class UserAccountEntity {
 	@Column(name = IamDatabaseConstants.UPDATED_AT, nullable = false)
 	private LocalDateTime updatedAt;
 
+	public void activate(LocalDateTime activatedAt) {
+		status = AccountStatus.ACTIVE;
+		updatedAt = activatedAt;
+	}
+
 	public void recordSuccessfulLogin(LocalDateTime authenticatedAt) {
 		lastLoginAt = authenticatedAt;
 		updatedAt = authenticatedAt;
