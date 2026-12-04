@@ -19,6 +19,16 @@ win-amateur:
   cors:
     allowed-origin-patterns: ${WIN_AMATEUR_CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*,http://127.0.0.1:*}
   iam:
+    activation:
+      enabled: ${WIN_AMATEUR_ACTIVATION_ENABLED:false}
+      hmac-secret: ${WIN_AMATEUR_ACTIVATION_HMAC_SECRET:}
+      mailpit-host: ${WIN_AMATEUR_MAILPIT_HOST:127.0.0.1}
+      mailpit-port: ${WIN_AMATEUR_MAILPIT_PORT:1025}
+      code-validity-seconds: ${WIN_AMATEUR_ACTIVATION_CODE_VALIDITY_SECONDS:600}
+      resend-delay-seconds: ${WIN_AMATEUR_ACTIVATION_RESEND_DELAY_SECONDS:60}
+      resend-window-seconds: ${WIN_AMATEUR_ACTIVATION_RESEND_WINDOW_SECONDS:3600}
+      maximum-sends: ${WIN_AMATEUR_ACTIVATION_MAXIMUM_SENDS:5}
+      maximum-failures: ${WIN_AMATEUR_ACTIVATION_MAXIMUM_FAILURES:5}
     password:
       minimum-length: ${WIN_AMATEUR_PASSWORD_MINIMUM_LENGTH:8}
       maximum-length: ${WIN_AMATEUR_PASSWORD_MAXIMUM_LENGTH:72}
@@ -35,5 +45,11 @@ win-amateur:
       signing-secret: ${WIN_AMATEUR_TOKEN_SIGNING_SECRET}
       issuer: ${WIN_AMATEUR_TOKEN_ISSUER:win-amateur}
 
-
-
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  jpa:
+    hibernate:
+      ddl-auto: update

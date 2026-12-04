@@ -6,6 +6,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IamFieldLimits {
 
+    public static final int ACTIVATION_TOKEN_HASH_LENGTH = 64;
+    public static final int ACTIVATION_PURPOSE_LENGTH = 30;
+
 	public static final int PERSON_NAME_LENGTH = 100;
 	public static final int USERNAME_LENGTH = 100;
 	public static final int DOCUMENT_TYPE_LENGTH = 20;

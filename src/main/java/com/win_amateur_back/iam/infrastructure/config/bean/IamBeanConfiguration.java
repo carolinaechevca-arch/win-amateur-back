@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,6 +19,7 @@ import com.win_amateur_back.iam.application.port.in.IRegisterAccountServicePort;
 import com.win_amateur_back.iam.application.port.out.IAccountAuthenticationPersistencePort;
 import com.win_amateur_back.iam.application.port.out.IAccountRegistrationPersistencePort;
 import com.win_amateur_back.iam.application.port.out.IPasswordHasherPort;
+import com.win_amateur_back.iam.application.port.out.IRegistrationActivationNotifier;
 import com.win_amateur_back.iam.application.port.out.ITokenProviderPort;
 import com.win_amateur_back.iam.application.usecase.AuthenticateAccountUseCase;
 import com.win_amateur_back.iam.application.usecase.RegisterAccountUseCase;
@@ -30,6 +32,8 @@ import com.win_amateur_back.iam.infrastructure.out.persistence.mapper.IamPersist
 import com.win_amateur_back.iam.infrastructure.out.security.adapter.BCryptPasswordHasherAdapter;
 import com.win_amateur_back.iam.infrastructure.out.security.adapter.JwtTokenProviderAdapter;
 import com.win_amateur_back.iam.infrastructure.util.IamProperties;
+
+import io.vavr.control.Option;
 
 @Configuration(proxyBeanMethods = false)
 public class IamBeanConfiguration {
@@ -73,12 +77,14 @@ public class IamBeanConfiguration {
 			IAccountRegistrationPersistencePort accountRegistrationPersistencePort,
 			AccountRegistrationFactory registrationFactory,
 			IdentityDocumentPolicyService identityDocumentPolicyService,
-			PasswordPolicyService passwordPolicyService) {
+			PasswordPolicyService passwordPolicyService,
+			ObjectProvider<IRegistrationActivationNotifier> activationNotifier) {
 		return new RegisterAccountUseCase(
 				accountRegistrationPersistencePort,
 				registrationFactory,
 				identityDocumentPolicyService,
-				passwordPolicyService);
+				passwordPolicyService,
+				Option.of(activationNotifier.getIfAvailable()));
 	}
 
 	@Bean

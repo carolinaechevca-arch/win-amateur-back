@@ -71,4 +71,9 @@ public class PersonEntity {
 
 	@Column(name = IamDatabaseConstants.UPDATED_AT, nullable = false)
 	private LocalDateTime updatedAt;
+
+	public void verifyEmail(LocalDateTime verifiedAt) {
+		emailVerifiedAt = verifiedAt;
+		updatedAt = verifiedAt;
+	}
 }

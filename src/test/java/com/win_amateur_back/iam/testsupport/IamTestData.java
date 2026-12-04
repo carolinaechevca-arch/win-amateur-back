@@ -1,12 +1,16 @@
 package com.win_amateur_back.iam.testsupport;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 import com.win_amateur_back.iam.domain.command.AuthenticateAccountCommand;
+import com.win_amateur_back.iam.domain.command.ConfirmAccountActivationCommand;
 import com.win_amateur_back.iam.domain.command.RegisterAccountCommand;
 import com.win_amateur_back.iam.domain.enums.AccountStatus;
 import com.win_amateur_back.iam.domain.model.AccountAuthenticationData;
+import com.win_amateur_back.iam.domain.model.ActivationAccount;
+import com.win_amateur_back.iam.domain.model.ActivationToken;
 import com.win_amateur_back.iam.domain.result.IssuedTokens;
 
 import lombok.AccessLevel;
@@ -14,6 +18,19 @@ import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IamTestData {
+
+	public static ConfirmAccountActivationCommand confirmActivation(String email, String code) {
+		return ConfirmAccountActivationCommand.builder().email(email).code(code).build();
+	}
+
+	public static ActivationAccount activationAccount(UUID person, UUID account, String email, Short failures) {
+		return ActivationAccount.builder().personId(person).accountId(account).email(email).failedAttempts(failures).build();
+	}
+
+	public static ActivationToken activationToken(UUID id, UUID person, Instant issuedAt, Instant expiresAt) {
+		return ActivationToken.builder().id(id).personId(person).hash("test-fingerprint")
+				.createdAt(issuedAt).expiresAt(expiresAt).build();
+	}
 
 	public static RegisterAccountCommand registrationCommand(String email, String password) {
 		return RegisterAccountCommand.builder()

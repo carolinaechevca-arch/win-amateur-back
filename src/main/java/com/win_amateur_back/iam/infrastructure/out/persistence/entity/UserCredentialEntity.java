@@ -54,8 +54,12 @@ public class UserCredentialEntity {
 	}
 
 	public void recordSuccessfulAuthentication(LocalDateTime authenticatedAt) {
+		resetFailedAttempts(authenticatedAt);
+	}
+
+	public void resetFailedAttempts(LocalDateTime resetAt) {
 		failedAttempts = IamApplicationConstants.NO_FAILED_ATTEMPTS;
 		lockedUntil = null;
-		updatedAt = authenticatedAt;
+		updatedAt = resetAt;
 	}
 }

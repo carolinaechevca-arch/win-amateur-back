@@ -15,6 +15,9 @@ public final class HttpConstants {
 	public static final String AUTH_PATH = API_V1 + "/auth";
 	public static final String LOGIN_SUBPATH = "/login";
 	public static final String LOGIN_PATH = AUTH_PATH + LOGIN_SUBPATH;
+	public static final String ACTIVATIONS_PATH = AUTH_PATH + "/activations";
+	public static final String ACTIVATION_CONFIRM_SUBPATH = "/confirm";
+	public static final String ACTIVATION_CONFIRM_PATH = ACTIVATIONS_PATH + ACTIVATION_CONFIRM_SUBPATH;
 	public static final String DOCUMENT_TYPES_PATH = API_V1 + "/catalog/document-types";
 	public static final String ACTUATOR_PATTERN = ACTUATOR_BASE + "/**";
 	public static final String HEALTH_PATH = ACTUATOR_BASE + "/health";

@@ -6,6 +6,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IamDatabaseConstants {
 
+    public static final String ACTIVATION_TOKENS_TABLE = "activation_tokens";
+    public static final String ACTIVATION_TOKEN_ID = "activation_token_id";
+    public static final String TOKEN_HASH = "token_hash";
+    public static final String PURPOSE = "purpose";
+    public static final String CONSUMED_AT = "consumed_at";
+
 	public static final String IAM_SCHEMA = "iam";
 	public static final String PERSONS_TABLE = "persons";
 	public static final String ACCOUNTS_TABLE = "user_accounts";
