@@ -36,6 +36,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.junit.jupiter.api.Test;
 
 import com.win_amateur_back.iam.application.port.out.IAccountAuthenticationPersistencePort;
+import com.win_amateur_back.iam.application.port.in.IManageSessionServicePort;
+import com.win_amateur_back.iam.domain.model.SessionTokenIdentity;
 import com.win_amateur_back.iam.application.port.out.IAccountRegistrationPersistencePort;
 import com.win_amateur_back.iam.domain.enums.AccountStatus;
 import com.win_amateur_back.iam.infrastructure.out.security.adapter.JwtTokenProviderAdapter;
@@ -53,7 +55,8 @@ import tools.jackson.databind.json.JsonMapper;
 })
 @AutoConfigureMockMvc
 @Import(SecurityConfigurationTests.ProtectedApi.class)
-@MockitoBean(types = {IAccountAuthenticationPersistencePort.class, IAccountRegistrationPersistencePort.class})
+@MockitoBean(types = {IAccountAuthenticationPersistencePort.class, IAccountRegistrationPersistencePort.class,
+		IManageSessionServicePort.class})
 @RequiredArgsConstructor(onConstructor_ = @Autowired)
 class SecurityConfigurationTests {
 
@@ -73,9 +76,11 @@ class SecurityConfigurationTests {
 	private final PasswordEncoder passwordEncoder;
 	private final IAccountAuthenticationPersistencePort authenticationPersistence;
 	private final IAccountRegistrationPersistencePort registrationPersistence;
+	private final IManageSessionServicePort sessions;
 
 	@Test
 	void loginPassesThroughTheControllerAndItsAccessTokenAuthenticatesLaterRequests() throws Exception {
+		when(sessions.isActive(any())).thenReturn(true);
 		when(authenticationPersistence.findByEmail(EMAIL)).thenReturn(Option.some(IamTestData.authenticationData(
 				PERSON_ID, ACCOUNT_ID, EMAIL, AccountStatus.ACTIVE, passwordEncoder.encode(PASSWORD),
 				NO_FAILED_ATTEMPTS)));
@@ -121,6 +126,7 @@ class SecurityConfigurationTests {
 
 	@Test
 	void repliesWithForbiddenWhenTheAuthenticatedAccountLacksPermission() throws Exception {
+		when(sessions.isActive(any())).thenReturn(true);
 		mockMvc.perform(get(RESTRICTED_PATH)
 				.header(HttpHeaders.AUTHORIZATION, "Bearer " + token(SIGNING_SECRET, ISSUER, LocalDateTime.now())))
 				.andExpect(status().isForbidden())
@@ -171,7 +177,9 @@ class SecurityConfigurationTests {
 
 	private String token(String secret, String issuer, LocalDateTime issuedAt) {
 		JwtTokenProviderAdapter provider = new JwtTokenProviderAdapter(secret, issuer, Duration.ofMinutes(15), Duration.ofDays(1));
-		return provider.issue(PERSON_ID, ACCOUNT_ID, EMAIL, issuedAt).accessToken();
+		SessionTokenIdentity identity = SessionTokenIdentity.builder().sessionId(UUID.randomUUID())
+				.personId(PERSON_ID).userAccountId(ACCOUNT_ID).email(EMAIL).build();
+		return provider.issue(identity, issuedAt).accessToken();
 	}
 
 	@TestComponent

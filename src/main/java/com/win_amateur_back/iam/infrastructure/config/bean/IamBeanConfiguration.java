@@ -12,23 +12,30 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.win_amateur_back.iam.application.factory.AccountRegistrationFactory;
 import com.win_amateur_back.iam.application.port.in.IAuthenticateAccountServicePort;
 import com.win_amateur_back.iam.application.port.in.IRegisterAccountServicePort;
+import com.win_amateur_back.iam.application.port.in.IManageSessionServicePort;
 import com.win_amateur_back.iam.application.port.out.IAccountAuthenticationPersistencePort;
 import com.win_amateur_back.iam.application.port.out.IAccountRegistrationPersistencePort;
 import com.win_amateur_back.iam.application.port.out.IPasswordHasherPort;
 import com.win_amateur_back.iam.application.port.out.IRegistrationActivationNotifier;
+import com.win_amateur_back.iam.application.port.out.ISessionPersistencePort;
+import com.win_amateur_back.iam.application.port.out.ISessionTransactionPort;
 import com.win_amateur_back.iam.application.port.out.ITokenProviderPort;
 import com.win_amateur_back.iam.application.usecase.AuthenticateAccountUseCase;
 import com.win_amateur_back.iam.application.usecase.RegisterAccountUseCase;
+import com.win_amateur_back.iam.application.usecase.ManageSessionUseCase;
 import com.win_amateur_back.iam.domain.service.IdentityDocumentPolicyService;
 import com.win_amateur_back.iam.domain.service.PasswordPolicyService;
 import com.win_amateur_back.iam.infrastructure.in.http.mapper.AccountRegistrationMapper;
 import com.win_amateur_back.iam.infrastructure.in.http.mapper.AuthenticationMapper;
 import com.win_amateur_back.iam.infrastructure.in.http.mapper.DocumentTypeMapper;
 import com.win_amateur_back.iam.infrastructure.out.persistence.mapper.IamPersistenceMapper;
+import com.win_amateur_back.iam.infrastructure.out.persistence.adapter.SpringSessionTransactionAdapter;
 import com.win_amateur_back.iam.infrastructure.out.security.adapter.BCryptPasswordHasherAdapter;
 import com.win_amateur_back.iam.infrastructure.out.security.adapter.JwtTokenProviderAdapter;
 import com.win_amateur_back.iam.infrastructure.util.IamProperties;
@@ -115,6 +122,17 @@ public class IamBeanConfiguration {
 				maximumFailedAttempts,
 				Duration.ofSeconds(lockDurationSeconds),
 				Duration.ofSeconds(failedAttemptResetSeconds));
+	}
+
+	@Bean
+	ISessionTransactionPort sessionTransactionPort(PlatformTransactionManager transactionManager) {
+		return new SpringSessionTransactionAdapter(new TransactionTemplate(transactionManager));
+	}
+
+	@Bean
+	IManageSessionServicePort manageSessionServicePort(
+			ISessionPersistencePort persistence, ISessionTransactionPort transaction, ITokenProviderPort tokens) {
+		return new ManageSessionUseCase(persistence, transaction, tokens, Clock.systemDefaultZone());
 	}
 
 	@Bean

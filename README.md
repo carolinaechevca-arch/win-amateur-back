@@ -82,6 +82,7 @@ Para validar que las entidades coincidan con el esquema sin modificar la base de
 
 - `POST /api/v1/accounts`: registra una cuenta.
 - `POST /api/v1/auth/login`: inicia sesión y entrega tokens de acceso y renovación.
+- `POST /api/v1/auth/refresh`: recibe `{"refreshToken":"…"}` y devuelve `200` con los tokens nuevos en `data`.
 - `GET /api/v1/catalog/document-types`: consulta los tipos de documento admitidos.
 - `POST /api/v1/auth/activations`: solicita o reenvía el código por correo.
 - `POST /api/v1/auth/activations/confirm`: confirma el código y activa la cuenta.
@@ -100,3 +101,11 @@ El backend envía el código a Mailpit desde la interfaz local. La solicitud de 
 El código tiene seis dígitos y, por defecto, dura diez minutos. Se permiten cinco intentos por código y hasta cinco envíos por hora por cuenta, separados por un minuto. Los parámetros viven en `win-amateur.iam.activation`.
 
 La prueba de integración de activación usa `WIN_AMATEUR_ACTIVATION_IT=true`. Se habilita con una base PostgreSQL local y desechable llamada `win_amateur_activation_it`, con el esquema `iam`. La suite habitual usa `./gradlew test`.
+
+## Cerrar sesión
+
+`POST /api/v1/auth/logout` recibe `Authorization: Bearer <accessToken>` y devuelve `204`. Revoca la sesión de ese token sin afectar otras sesiones. El JWT anterior a esta implementación se puede reemplazar al renovar con un refresh token vigente o al iniciar sesión.
+
+Cada renovación reemplaza el refresh token y conserva el vencimiento original de la sesión. Reutilizar un refresh token firmado que ya se rotó revoca su sesión. El cliente debe guardar los tokens devueltos y enviar una sola renovación a la vez.
+
+Las pruebas HTTP de sesión usan `WIN_AMATEUR_SESSION_IT=true` y una base PostgreSQL local desechable llamada `win_amateur_session_it` con el esquema `iam`.

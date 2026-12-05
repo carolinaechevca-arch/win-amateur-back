@@ -11,6 +11,8 @@ public final class ApiErrorConstants {
 	public static final String PASSWORD_POLICY_VIOLATION = "PASSWORD_POLICY_VIOLATION";
 	public static final String UNSUPPORTED_DOCUMENT_TYPE = "UNSUPPORTED_DOCUMENT_TYPE";
 	public static final String INVALID_CREDENTIALS = "INVALID_CREDENTIALS";
+	public static final String INVALID_REFRESH_TOKEN = "INVALID_REFRESH_TOKEN";
+	public static final String INVALID_REFRESH_TOKEN_MESSAGE = "The refresh token is invalid or expired";
 	public static final String ACCOUNT_DISABLED = "ACCOUNT_DISABLED";
 	public static final String ACCOUNT_LOCKED = "ACCOUNT_LOCKED";
 	public static final String VALIDATION_ERROR = "VALIDATION_ERROR";

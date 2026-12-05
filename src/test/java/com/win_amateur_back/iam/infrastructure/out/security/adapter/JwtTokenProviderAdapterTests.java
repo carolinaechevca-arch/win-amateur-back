@@ -9,11 +9,12 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 import com.nimbusds.jwt.SignedJWT;
+import com.win_amateur_back.iam.domain.model.SessionTokenIdentity;
 import com.win_amateur_back.iam.domain.result.IssuedTokens;
 
 class JwtTokenProviderAdapterTests {
 	@Test
-	void issuesSignedAccessAndOpaqueRefreshTokens() throws Exception {
+	void issuesSessionBoundAccessAndRefreshTokens() throws Exception {
 		JwtTokenProviderAdapter provider = new JwtTokenProviderAdapter(
 				"0123456789012345678901234567890123456789012345678901234567890123",
 				"win-amateur-test",
@@ -22,13 +23,19 @@ class JwtTokenProviderAdapterTests {
 		UUID personId = UUID.randomUUID();
 		UUID accountId = UUID.randomUUID();
 
-		IssuedTokens tokens = provider.issue(personId, accountId, "player@example.com", LocalDateTime.now());
+		UUID sessionId = UUID.randomUUID();
+		SessionTokenIdentity identity = SessionTokenIdentity.builder().personId(personId)
+				.userAccountId(accountId).sessionId(sessionId).email("player@example.com").build();
+		IssuedTokens tokens = provider.issue(identity, LocalDateTime.now());
 		SignedJWT jwt = SignedJWT.parse(tokens.accessToken());
 
 		assertThat(jwt.getJWTClaimsSet().getIssuer()).isEqualTo("win-amateur-test");
 		assertThat(jwt.getJWTClaimsSet().getSubject()).isEqualTo(accountId.toString());
 		assertThat(jwt.getJWTClaimsSet().getStringClaim("person_id")).isEqualTo(personId.toString());
-		assertThat(tokens.refreshToken()).isNotBlank();
+		assertThat(jwt.getJWTClaimsSet().getStringClaim("sid")).isEqualTo(sessionId.toString());
+		assertThat(provider.readRefreshToken(tokens.refreshToken()).get().sessionId().get()).isEqualTo(sessionId);
+		assertThat(provider.readRefreshToken(tokens.refreshToken()).get().hash()).isEqualTo(tokens.refreshTokenHash());
+		assertThat(provider.readRefreshToken(tokens.accessToken()).isEmpty()).isTrue();
 		assertThat(tokens.refreshTokenHash()).hasSize(64);
 		assertThat(tokens.accessTokenValiditySeconds()).isEqualTo(900L);
 	}

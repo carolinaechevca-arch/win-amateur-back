@@ -25,7 +25,6 @@ import com.win_amateur_back.iam.domain.exception.AccountDisabledException;
 import com.win_amateur_back.iam.domain.exception.AccountLockedException;
 import com.win_amateur_back.iam.domain.exception.InvalidCredentialsException;
 import com.win_amateur_back.iam.domain.model.AccountAuthenticationData;
-import com.win_amateur_back.iam.domain.model.AuthenticationSuccess;
 import com.win_amateur_back.iam.domain.result.AuthenticationResult;
 import com.win_amateur_back.iam.domain.result.IssuedTokens;
 import com.win_amateur_back.iam.testsupport.IamTestData;
@@ -65,7 +64,8 @@ class AuthenticateAccountUseCaseTests {
 		IssuedTokens tokens = IamTestData.issuedTokens();
 		when(persistencePort.findByEmail(EMAIL)).thenReturn(Option.of(account));
 		when(passwordHasherPort.matches(PASSWORD, PASSWORD_HASH)).thenReturn(true);
-		when(tokenProviderPort.issue(eq(PERSON_ID), eq(ACCOUNT_ID), eq(EMAIL), any()))
+		when(tokenProviderPort.issue(argThat(identity -> PERSON_ID.equals(identity.personId())
+				&& ACCOUNT_ID.equals(identity.userAccountId()) && EMAIL.equals(identity.email())), any()))
 				.thenReturn(tokens);
 
 		AuthenticationResult result = useCase.authenticate(command());
@@ -75,7 +75,8 @@ class AuthenticateAccountUseCaseTests {
 		assertThat(result.tokenType()).isEqualTo("Bearer");
 		assertThat(result.expiresIn()).isEqualTo(900L);
 		assertThat(result.status()).isEqualTo(AccountStatus.ACTIVE);
-		verify(persistencePort).recordSuccessfulAuthentication(any(AuthenticationSuccess.class));
+		verify(persistencePort).recordSuccessfulAuthentication(argThat(
+				session -> session.sessionId().equals(result.sessionId())));
 	}
 
 	@Test

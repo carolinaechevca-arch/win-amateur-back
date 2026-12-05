@@ -10,6 +10,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import com.win_amateur_back.iam.infrastructure.util.IamDatabaseConstants;
@@ -18,6 +19,7 @@ import com.win_amateur_back.iam.infrastructure.util.IamFieldLimits;
 @Entity
 @Table(name = IamDatabaseConstants.SESSIONS_TABLE, schema = IamDatabaseConstants.IAM_SCHEMA)
 @Builder
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class UserSessionEntity {
@@ -42,4 +44,8 @@ public class UserSessionEntity {
 
 	@Column(name = IamDatabaseConstants.CREATED_AT, nullable = false, updatable = false)
 	private LocalDateTime createdAt;
+
+	public void rotate(String refreshedTokenHash) {
+		refreshTokenHash = refreshedTokenHash;
+	}
 }

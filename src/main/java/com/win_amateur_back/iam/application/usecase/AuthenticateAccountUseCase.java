@@ -13,6 +13,7 @@ import com.win_amateur_back.iam.domain.exception.AccountLockedException;
 import com.win_amateur_back.iam.domain.exception.InvalidCredentialsException;
 import com.win_amateur_back.iam.domain.model.AccountAuthenticationData;
 import com.win_amateur_back.iam.domain.model.AuthenticationSuccess;
+import com.win_amateur_back.iam.domain.model.SessionTokenIdentity;
 import com.win_amateur_back.iam.domain.result.AuthenticationResult;
 import com.win_amateur_back.iam.domain.result.IssuedTokens;
 import io.vavr.control.Either;
@@ -47,12 +48,9 @@ public class AuthenticateAccountUseCase implements IAuthenticateAccountServicePo
             AccountAuthenticationData account,
             AuthenticateAccountCommand command,
             LocalDateTime authenticationTime) {
-        IssuedTokens tokens = tokenProviderPort.issue(
-                account.personId(),
-                account.userAccountId(),
-                account.email(),
-                authenticationTime);
-        AuthenticationSuccess session = AuthenticationFactory.createSession(account, tokens, command, authenticationTime);
+        SessionTokenIdentity identity = AuthenticationFactory.createTokenIdentity(account);
+        IssuedTokens tokens = tokenProviderPort.issue(identity, authenticationTime);
+        AuthenticationSuccess session = AuthenticationFactory.createSession(identity, tokens, command, authenticationTime);
         persistencePort.recordSuccessfulAuthentication(session);
         return AuthenticationFactory.toResult(account, tokens, session);
     }

@@ -1,11 +1,16 @@
 package com.win_amateur_back.iam.application.port.out;
 
+import com.win_amateur_back.iam.domain.model.RefreshTokenReference;
+import com.win_amateur_back.iam.domain.model.SessionTokenIdentity;
 import com.win_amateur_back.iam.domain.result.IssuedTokens;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
+
+import io.vavr.control.Option;
 
 public interface ITokenProviderPort {
 
-    IssuedTokens issue(UUID personId, UUID userAccountId, String email, LocalDateTime issuedAt);
+    IssuedTokens issue(SessionTokenIdentity identity, LocalDateTime issuedAt);
+
+    Option<RefreshTokenReference> readRefreshToken(String refreshToken);
 }
